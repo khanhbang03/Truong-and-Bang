@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tình Yêu Vĩnh Cửu: Truong & Bang</title>
+    
+    <style>
+        /* Thiết lập cơ bản cho toàn trang */
+        body {
+            margin: 0;
+            font-family: 'Share Tech Mono', monospace; /* Font kiểu công nghệ */
+            color: #00ff41; /* Màu xanh lá cây của Matrix */
+            overflow: hidden; /* Ẩn thanh cuộn */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #0d0d0d; /* Nền tối */
+            position: relative;
+        }
+
+        /* Hiệu ứng nền ma trận (JavaScript sẽ vẽ lên canvas này) */
+        #matrixCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1; /* Đặt dưới nội dung chính */
+            opacity: 0.2; /* Làm mờ để không gây phân tâm */
+        }
+
+        /* Hộp chứa nội dung chính */
+        .container {
+            text-align: center;
+            background-color: rgba(0, 0, 0, 0.7); /* Nền đen mờ */
+            backdrop-filter: blur(8px); /* Hiệu ứng làm mờ nền phía sau */
+            padding: 50px 80px;
+            border-radius: 15px;
+            box-shadow: 0 0 30px rgba(0, 255, 65, 0.5), 0 0 60px rgba(0, 255, 65, 0.3); /* Bóng xanh neon */
+            max-width: 90%;
+            border: 2px solid #00ff41;
+            transform: perspective(1000px) rotateY(0deg) scale(1);
+            transition: transform 0.8s ease-in-out;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Hiệu ứng khi di chuột vào hộp */
+        .container:hover {
+            transform: perspective(1000px) rotateY(5deg) scale(1.02);
+            box-shadow: 0 0 40px rgba(0, 255, 65, 0.7), 0 0 80px rgba(0, 255, 65, 0.5);
+        }
+
+        /* Tiêu đề chính */
+        h1 {
+            font-size: 3.2em;
+            color: #00ffff; /* Màu xanh ngọc rực rỡ */
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px #00ffff, 0 0 20px #00ffff;
+            animation: pulse 2s infinite alternate; /* Hiệu ứng nhấp nháy nhẹ */
+        }
+
+        /* Tên cụ thể (Truong Ngoc Anh) */
+        .sub-title {
+            font-size: 1.8em;
+            color: #00ff41;
+            margin-bottom: 30px;
+            text-shadow: 0 0 5px #00ff41;
+        }
+
+        /* Dòng chữ phụ: ga tàu, ma trận */
+        .location-info {
+            font-size: 1.2em;
+            color: #cccccc;
+            margin-bottom: 40px;
+            text-shadow: 0 0 3px #cccccc;
+        }
+
+        /* Nút bấm */
+        button {
+            background-color: #00ff41;
+            color: #0d0d0d; /* Chữ đen trên nền xanh neon */
+            border: none;
+            padding: 18px 40px;
+            font-size: 1.2em;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+            box-shadow: 0 0 15px #00ff41, 0 0 30px #00ff41;
+            transition: all 0.3s ease;
+            font-family: 'Share Tech Mono', monospace;
+            text-transform: uppercase;
+        }
+        
+        button:hover {
+            background-color: #00e639;
+            box-shadow: 0 0 20px #00e639, 0 0 40px #00e639;
+            transform: scale(1.05);
+        }
+
+        /* Keyframes cho hiệu ứng pulse */
+        @keyframes pulse {
+            from { text-shadow: 0 0 10px #00ffff, 0 0 20px #00ffff; }
+            to { text-shadow: 0 0 15px #00ffff, 0 0 30px #00ffff; }
+        }
+
+        /* Import Google Font (Nếu muốn dùng font 'Share Tech Mono') */
+        @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+    </style>
+</head>
+<body>
+
+    <canvas id="matrixCanvas"></canvas>
+
+    <div class="container">
+        <h1>Truong and Bang is loving her only</h1>
+        <p class="sub-title">(*Truong Ngoc Anh*)</p>
+        <p class="location-info">At the infinite train Station and within the Matrix.</p>
+        
+        <button id="activateLove">Enter The Love Matrix</button>
+    </div>
+
+    <script>
+        // --- JavaScript cho hiệu ứng nền Matrix ---
+        const canvas = document.getElementById('matrixCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Đảm bảo canvas lấp đầy toàn bộ màn hình
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        // Bảng chữ cái cho hiệu ứng Matrix
+        const matrixChars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890@#$%^&*()_+{}|:"<>?[];,./`~';
+        // const matrixChars = '永井愛美美しすぎる日本の女優の画像や写真、動画が流失し、ファンも仰天！その内容や真相とは？'; // Ví dụ tiếng Nhật
+
+        const fontSize = 20;
+        const columns = canvas.width / fontSize;
+
+        // Vị trí y của mỗi cột (ban đầu là 1)
+        const drops = [];
+        for (let i = 0; i < columns; i++) {
+            drops[i] = 1;
+        }
+
+        function drawMatrix() {
+            // Nền đen mờ để tạo hiệu ứng "đuôi" cho chữ cái
+            ctx.fillStyle = 'rgba(13, 13, 13, 0.05)'; // #0d0d0d là màu nền body
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = '#00ff41'; // Màu chữ xanh Matrix
+            ctx.font = `${fontSize}px ${getComputedStyle(document.body).fontFamily}`; // Dùng font đã định nghĩa trong CSS
+
+            for (let i = 0; i < drops.length; i++) {
+                // Chọn một ký tự ngẫu nhiên
+                const text = matrixChars.charAt(Math.floor(Math.random() * matrixChars.length));
+                // Vẽ ký tự tại vị trí (x, y)
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+                // Nếu ký tự rơi xuống dưới cùng hoặc ngẫu nhiên, reset về trên cùng
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                // Di chuyển ký tự xuống
+                drops[i]++;
+            }
+        }
+
+        // Cập nhật và vẽ lại hiệu ứng liên tục
+        setInterval(drawMatrix, 33); // Khoảng 30 khung hình/giây
+
+        // Điều chỉnh canvas khi kích thước cửa sổ thay đổi
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            const newColumns = canvas.width / fontSize;
+            drops.length = newColumns; // Cập nhật số cột
+            for (let i = 0; i < newColumns; i++) {
+                if (drops[i] === undefined) drops[i] = 1; // Khởi tạo nếu cột mới
+            }
+        });
+
+        // --- JavaScript cho nút bấm ---
+        const activateButton = document.getElementById('activateLove');
+        const mainTitle = document.querySelector('h1');
+        const subTitle = document.querySelector('.sub-title');
+        const locationInfo = document.querySelector('.location-info');
+        const container = document.querySelector('.container');
+
+        activateButton.addEventListener('click', function() {
+            // Hiển thị thông báo
+            alert('Bạn đã bước vào "Love Matrix"! Tình yêu là mã nguồn của vũ trụ này.');
+
+            // Thay đổi nội dung và kiểu dáng
+            mainTitle.textContent = 'MÃ NGUỒN TÌNH YÊU: TRUONG & BANG';
+            mainTitle.style.color = '#ffcc00'; // Màu vàng ấm
+            mainTitle.style.textShadow = '0 0 10px #ffcc00, 0 0 20px #ffcc00';
+            
+            subTitle.textContent = 'Tình yêu của Truong Ngoc Anh và Bang...';
+            subTitle.style.color = '#ff99cc'; // Màu hồng nhẹ
+            
+            locationInfo.textContent = 'Vô tận, bất biến, xuyên không gian và thời gian.';
+            locationInfo.style.color = '#aaffaa'; // Màu xanh lá cây nhạt hơn
+
+            activateButton.textContent = 'TÌNH YÊU ĐÃ ĐƯỢC KÍCH HOẠT!';
+            activateButton.style.backgroundColor = '#ffcc00'; // Màu vàng ấm
+            activateButton.style.color = '#0d0d0d';
+            activateButton.style.boxShadow = '0 0 15px #ffcc00, 0 0 30px #ffcc00';
+            activateButton.disabled = true; // Vô hiệu hóa nút
+
+            // Hiệu ứng "glitch" nhẹ nhàng cho container
+            container.style.transform = 'perspective(1000px) rotateX(5deg) rotateZ(2deg) scale(1.03)';
+            container.style.boxShadow = '0 0 40px rgba(255, 204, 0, 0.7), 0 0 80px rgba(255, 204, 0, 0.5)';
+            container.style.borderColor = '#ffcc00';
+        });
+    </script>
+
+</body>
+</html>
